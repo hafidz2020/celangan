@@ -19,22 +19,26 @@
 
   <!-- Top Navbar -->
   <nav class="sticky top-0 z-30 glass-card border-b border-slate-200/80">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-200">
           <i data-lucide="wallet" class="w-5 h-5"></i>
         </div>
         <div>
           <span class="font-bold text-slate-900 tracking-tight text-lg">FinTrack</span>
-          <span class="hidden sm:inline-block ml-2 text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">AI Scan</span>
+          <span class="hidden md:inline-block ml-2 text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">AI Scan</span>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <div class="relative flex items-center bg-slate-100 rounded-xl px-3 py-1.5 border border-slate-200/70">
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="relative flex items-center bg-slate-100 rounded-xl px-2.5 sm:px-3 py-1.5 border border-slate-200/70">
           <i data-lucide="calendar" class="w-4 h-4 text-slate-500 mr-1.5"></i>
           <input type="month" id="filterPeriode" onchange="loadData()" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none cursor-pointer">
         </div>
+        <!-- Tombol Privacy Sembunyikan/Tampilkan Saldo -->
+        <button onclick="togglePrivacyMode()" id="btnPrivacyNav" title="Sembunyikan / Tampilkan Saldo" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-600 transition">
+          <i data-lucide="eye" id="privacyIconNav" class="w-4 h-4"></i>
+        </button>
         <button onclick="openMasterModal('rekening')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition border border-indigo-200/60">
           <i data-lucide="database" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Master Data</span>
@@ -53,17 +57,27 @@
 
     <!-- KPI Summary Cards -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 p-5 text-white shadow-lg shadow-slate-200">
+      <!-- Total Saldo (Klik untuk expand rincian rekening) -->
+      <div onclick="toggleAccountDrawer()" class="cursor-pointer group relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 p-5 text-white shadow-lg shadow-slate-200 hover:shadow-indigo-200/60 transition">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">Total Saldo Semua Rekening</span>
-          <div class="p-2 rounded-lg bg-white/10"><i data-lucide="landmark" class="w-4 h-4 text-indigo-300"></i></div>
+          <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">Total Saldo Rekening</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="event.stopPropagation(); togglePrivacyMode()" title="Sembunyikan/Tampilkan Nominal" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-indigo-200 transition">
+              <i data-lucide="eye" id="privacyIconCard" class="w-4 h-4"></i>
+            </button>
+            <div class="p-1.5 rounded-lg bg-white/10">
+              <i data-lucide="chevron-down" id="accountChevron" class="w-4 h-4 text-indigo-300 transition-transform duration-300"></i>
+            </div>
+          </div>
         </div>
         <div id="kpiTotalSaldo" class="text-2xl sm:text-3xl font-bold mt-2 tracking-tight">Rp 0</div>
-        <div class="mt-3 flex items-center gap-1.5 text-xs text-slate-300">
-          <span id="kpiJumlahRek" class="font-semibold text-white">0</span> rekening aktif
+        <div class="mt-3 flex items-center justify-between text-xs text-slate-300">
+          <span><strong id="kpiJumlahRek" class="text-white">0</strong> rekening aktif</span>
+          <span id="accountToggleLabel" class="text-[11px] text-indigo-300 group-hover:underline">Klik untuk rincian &rarr;</span>
         </div>
       </div>
 
+      <!-- Pemasukan -->
       <div class="rounded-2xl bg-white p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pemasukan Periode Ini</span>
@@ -72,9 +86,10 @@
           </div>
         </div>
         <div id="kpiPemasukan" class="text-2xl font-bold text-emerald-600 mt-2">Rp 0</div>
-        <div class="mt-2 text-xs text-slate-400">Akumulasi dana masuk periode terpilih</div>
+        <div class="mt-2 text-xs text-slate-400">Tidak termasuk mutasi transfer</div>
       </div>
 
+      <!-- Pengeluaran -->
       <div class="rounded-2xl bg-white p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pengeluaran Periode Ini</span>
@@ -83,14 +98,16 @@
           </div>
         </div>
         <div id="kpiPengeluaran" class="text-2xl font-bold text-rose-600 mt-2">Rp 0</div>
-        <div id="kpiNetCashflow" class="mt-2 text-xs font-medium text-slate-500">Surplus/Defisit: Rp 0</div>
+        <div id="kpiNetCashflow" class="mt-2 text-xs font-medium text-slate-500">Selisih bulan ini: Rp 0</div>
       </div>
     </div>
 
-    <!-- Daftar Rekening -->
-    <div>
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Daftar Rekening & E-Wallet</h2>
+    <!-- Collapsible Rincian Saldo per Rekening (Default Hidden) -->
+    <div id="rekeningDrawer" class="hidden bg-white p-4 sm:p-5 rounded-2xl border border-indigo-100 shadow-sm space-y-3 transition-all">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+          <i data-lucide="credit-card" class="w-3.5 h-3.5 text-indigo-600"></i> Rincian Saldo per Rekening
+        </h2>
         <button onclick="openMasterModal('rekening')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1">
           <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Kelola Rekening
         </button>
@@ -157,17 +174,24 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+          <!-- 3-Way Segmented Control: Pengeluaran | Pemasukan | Transfer -->
+          <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl">
             <label class="cursor-pointer">
               <input type="radio" id="radioPengeluaran" name="tipeRadio" value="Pengeluaran" checked onchange="onTipeChange(this.value)" class="peer sr-only">
-              <div class="text-center py-2 text-xs font-bold rounded-lg text-slate-500 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:shadow-sm transition">
-                Pengeluaran
+              <div class="text-center py-2 text-[11px] font-bold rounded-lg text-slate-500 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:shadow-sm transition">
+                Keluar
               </div>
             </label>
             <label class="cursor-pointer">
               <input type="radio" id="radioPemasukan" name="tipeRadio" value="Pemasukan" onchange="onTipeChange(this.value)" class="peer sr-only">
-              <div class="text-center py-2 text-xs font-bold rounded-lg text-slate-500 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:shadow-sm transition">
-                Pemasukan
+              <div class="text-center py-2 text-[11px] font-bold rounded-lg text-slate-500 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:shadow-sm transition">
+                Masuk
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" id="radioTransfer" name="tipeRadio" value="Transfer" onchange="onTipeChange(this.value)" class="peer sr-only">
+              <div class="text-center py-2 text-[11px] font-bold rounded-lg text-slate-500 peer-checked:bg-sky-600 peer-checked:text-white peer-checked:shadow-sm transition">
+                Transfer
               </div>
             </label>
           </div>
@@ -179,17 +203,26 @@
               <input type="date" id="trxTanggal" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Rekening</label>
+              <label id="lblRekeningAsal" class="block text-xs font-semibold text-slate-600 mb-1.5">Rekening</label>
               <select id="trxRekening" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition"></select>
             </div>
           </div>
 
-          <div>
+          <!-- Dropdown Kategori (Muncul saat Pengeluaran / Pemasukan) -->
+          <div id="groupKategori">
             <div class="flex justify-between items-center mb-1.5">
               <label class="text-xs font-semibold text-slate-600">Kategori</label>
               <button type="button" onclick="openMasterModal('kategori')" class="text-[11px] font-semibold text-indigo-600 hover:underline">+ Kelola Kategori</button>
             </div>
-            <select id="trxKategori" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition"></select>
+            <select id="trxKategori" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition"></select>
+          </div>
+
+          <!-- Dropdown Rekening Tujuan (Muncul khusus saat Transfer) -->
+          <div id="groupRekeningTujuan" class="hidden">
+            <label class="block text-xs font-semibold text-sky-700 mb-1.5 flex items-center gap-1">
+              <i data-lucide="arrow-right-left" class="w-3.5 h-3.5"></i> Rekening Tujuan
+            </label>
+            <select id="trxRekeningTujuan" class="w-full bg-sky-50/50 border border-sky-200 rounded-xl px-3 py-2 text-sm focus:bg-white focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 outline-none transition"></select>
           </div>
 
           <div>
@@ -202,7 +235,7 @@
 
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">Catatan / Keterangan</label>
-            <input type="text" id="trxKeterangan" placeholder="Contoh: Makan siang, Kopi, Gaji..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition">
+            <input type="text" id="trxKeterangan" placeholder="Contoh: Makan siang, Top up GoPay..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition">
           </div>
 
           <button type="submit" id="btnSimpanTrx" class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold py-2.5 rounded-xl text-sm shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
@@ -257,7 +290,7 @@
           <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 class="font-bold text-slate-900 text-base">Riwayat Mutasi</h3>
-              <p class="text-xs text-slate-400 mt-0.5">Daftar transaksi masuk & keluar periode terpilih</p>
+              <p class="text-xs text-slate-400 mt-0.5">Daftar pemasukan, pengeluaran, dan transfer antar-rekening</p>
             </div>
             <div class="relative">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
@@ -270,7 +303,7 @@
               <thead>
                 <tr class="bg-slate-50/80 border-b border-slate-100 text-slate-400 text-[11px] uppercase tracking-wider">
                   <th class="py-3 px-5 font-semibold">Tanggal</th>
-                  <th class="py-3 px-4 font-semibold">Rekening</th>
+                  <th class="py-3 px-4 font-semibold">Rekening / Alur</th>
                   <th class="py-3 px-4 font-semibold">Kategori & Catatan</th>
                   <th class="py-3 px-5 text-right font-semibold">Nominal</th>
                   <th class="py-3 px-3 text-center font-semibold">Aksi</th>
@@ -419,11 +452,16 @@
   <script>
     let globalData = { rekening: [], kategori: [], anggaran: [], transaksi: [] };
     let chartInstance = null;
+    let isPrivacyHidden = localStorage.getItem('fintrack_privacy') === 'true';
+    let isAccountDrawerOpen = false;
+
     const formatRp = (num) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(num);
+    const displaySaldo = (num) => isPrivacyHidden ? 'Rp ••••••••' : formatRp(num);
 
     const today = new Date();
     document.getElementById('trxTanggal').value = today.toISOString().split('T')[0];
     document.getElementById('filterPeriode').value = today.toISOString().slice(0, 7);
+    updatePrivacyIcons();
     lucide.createIcons();
 
     function showToast(msg) {
@@ -431,6 +469,53 @@
       document.getElementById('toastMsg').innerText = msg;
       toast.classList.remove('translate-y-20', 'opacity-0');
       setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+    }
+
+    // --- PRIVACY MODE & ACCOUNT DRAWER CONTROLS ---
+    function togglePrivacyMode() {
+      isPrivacyHidden = !isPrivacyHidden;
+      localStorage.setItem('fintrack_privacy', isPrivacyHidden);
+      updatePrivacyIcons();
+      renderBalanceSection();
+      if (!document.getElementById('masterModal').classList.contains('hidden')) {
+        renderMasterTables();
+      }
+      showToast(isPrivacyHidden ? 'Nominal saldo disembunyikan' : 'Nominal saldo ditampilkan');
+    }
+
+    function updatePrivacyIcons() {
+      const iconName = isPrivacyHidden ? 'eye-off' : 'eye';
+      document.getElementById('privacyIconNav').setAttribute('data-lucide', iconName);
+      document.getElementById('privacyIconCard').setAttribute('data-lucide', iconName);
+      lucide.createIcons();
+    }
+
+    function toggleAccountDrawer() {
+      isAccountDrawerOpen = !isAccountDrawerOpen;
+      const drawer = document.getElementById('rekeningDrawer');
+      const chevron = document.getElementById('accountChevron');
+      const label = document.getElementById('accountToggleLabel');
+
+      drawer.classList.toggle('hidden', !isAccountDrawerOpen);
+      chevron.classList.toggle('rotate-180', isAccountDrawerOpen);
+      label.innerHTML = isAccountDrawerOpen ? 'Sembunyikan rincian &uarr;' : 'Klik untuk rincian &rarr;';
+    }
+
+    // --- TIPE TRANSAKSI & TRANSFER CONTROLS ---
+    function onTipeChange(val) {
+      document.getElementById('trxTipe').value = val;
+      const isTransfer = val === 'Transfer';
+
+      document.getElementById('lblRekeningAsal').innerText = isTransfer ? 'Rekening Asal' : 'Rekening';
+      document.getElementById('groupKategori').classList.toggle('hidden', isTransfer);
+      document.getElementById('groupRekeningTujuan').classList.toggle('hidden', !isTransfer);
+
+      document.getElementById('trxKategori').required = !isTransfer;
+      document.getElementById('trxRekeningTujuan').required = isTransfer;
+
+      if (!isTransfer) {
+        filterKategoriDropdown();
+      }
     }
 
     // --- EDIT TRANSAKSI CONTROLS ---
@@ -446,6 +531,9 @@
       if (trx.Tipe === 'Pemasukan') {
         document.getElementById('radioPemasukan').checked = true;
         onTipeChange('Pemasukan');
+      } else if (trx.Tipe === 'Transfer') {
+        document.getElementById('radioTransfer').checked = true;
+        onTipeChange('Transfer');
       } else {
         document.getElementById('radioPengeluaran').checked = true;
         onTipeChange('Pengeluaran');
@@ -453,7 +541,13 @@
 
       document.getElementById('trxTanggal').value = trx.Tanggal;
       document.getElementById('trxRekening').value = trx.ID_Rekening;
-      document.getElementById('trxKategori').value = trx.ID_Kategori;
+
+      if (trx.Tipe === 'Transfer') {
+        document.getElementById('trxRekeningTujuan').value = trx.ID_Kategori;
+      } else {
+        document.getElementById('trxKategori').value = trx.ID_Kategori;
+      }
+
       document.getElementById('trxNominal').value = trx.Nominal;
       document.getElementById('trxKeterangan').value = trx.Keterangan || '';
 
@@ -552,6 +646,9 @@
           if (d.tipe === 'Pemasukan') {
             document.getElementById('radioPemasukan').checked = true;
             onTipeChange('Pemasukan');
+          } else if (d.tipe === 'Transfer') {
+            document.getElementById('radioTransfer').checked = true;
+            onTipeChange('Transfer');
           } else {
             document.getElementById('radioPengeluaran').checked = true;
             onTipeChange('Pengeluaran');
@@ -564,7 +661,12 @@
             }
           }
 
-          if (d.id_kategori) {
+          if (d.tipe === 'Transfer' && d.id_rekening_tujuan) {
+            const tujuanSelect = document.getElementById('trxRekeningTujuan');
+            if ([...tujuanSelect.options].some(o => o.value === d.id_rekening_tujuan)) {
+              tujuanSelect.value = d.id_rekening_tujuan;
+            }
+          } else if (d.id_kategori) {
             const katSelect = document.getElementById('trxKategori');
             if ([...katSelect.options].some(o => o.value === d.id_kategori)) {
               katSelect.value = d.id_kategori;
@@ -639,8 +741,8 @@
           <tr class="hover:bg-slate-50">
             <td class="py-2.5 px-4 font-mono text-[11px] text-slate-400">${r.ID_Rekening}</td>
             <td class="py-2.5 px-4 font-semibold text-slate-800">${r.Nama_Rekening}</td>
-            <td class="py-2.5 px-4 text-right text-slate-500">${formatRp(r.Saldo_Awal)}</td>
-            <td class="py-2.5 px-4 text-right font-bold text-slate-800">${formatRp(r.Saldo_Akhir)}</td>
+            <td class="py-2.5 px-4 text-right text-slate-500">${displaySaldo(r.Saldo_Awal)}</td>
+            <td class="py-2.5 px-4 text-right font-bold text-slate-800">${displaySaldo(r.Saldo_Akhir)}</td>
             <td class="py-2.5 px-4 text-center whitespace-nowrap">
               <button onclick="editRekening('${r.ID_Rekening}', '${r.Nama_Rekening.replace(/'/g, "\\'")}', ${r.Saldo_Awal})" class="p-1 text-indigo-600 hover:bg-indigo-50 rounded"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
               <button onclick="deleteRekening('${r.ID_Rekening}')" class="p-1 text-rose-600 hover:bg-rose-50 rounded ml-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
@@ -766,11 +868,6 @@
         : 'py-2 text-xs font-semibold rounded-xl text-slate-500 hover:text-slate-700 transition';
     }
 
-    function onTipeChange(val) {
-      document.getElementById('trxTipe').value = val;
-      filterKategoriDropdown();
-    }
-
     async function loadData() {
       const url = localStorage.getItem('gas_finance_url');
       if (!url) { openSettings(); return; }
@@ -792,42 +889,61 @@
       }
     }
 
-    function renderUI() {
+    function renderBalanceSection() {
       const totalSaldo = globalData.rekening.reduce((s, r) => s + Number(r.Saldo_Akhir), 0);
-      const totalMasuk = globalData.transaksi.filter(t => t.Tipe === 'Pemasukan').reduce((s, t) => s + Number(t.Nominal), 0);
-      const totalKeluar = globalData.transaksi.filter(t => t.Tipe === 'Pengeluaran').reduce((s, t) => s + Number(t.Nominal), 0);
-      const net = totalMasuk - totalKeluar;
-
-      document.getElementById('kpiTotalSaldo').innerText = formatRp(totalSaldo);
+      document.getElementById('kpiTotalSaldo').innerText = displaySaldo(totalSaldo);
       document.getElementById('kpiJumlahRek').innerText = globalData.rekening.length;
-      document.getElementById('kpiPemasukan').innerText = formatRp(totalMasuk);
-      document.getElementById('kpiPengeluaran').innerText = formatRp(totalKeluar);
-      document.getElementById('kpiNetCashflow').innerHTML = `Selisih bulan ini: <span class="${net >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-bold">${net >= 0 ? '+' : ''}${formatRp(net)}</span>`;
 
       const rekContainer = document.getElementById('rekeningContainer');
-      const trxRek = document.getElementById('trxRekening');
       rekContainer.innerHTML = '';
-      trxRek.innerHTML = '';
 
       if (!globalData.rekening.length) {
-        rekContainer.innerHTML = `<div class="col-span-full bg-white p-5 rounded-2xl border border-dashed border-slate-300 text-center text-xs text-slate-500">Belum ada rekening. Klik <strong>Kelola Rekening</strong> untuk menambahkan rekening pertama Anda.</div>`;
+        rekContainer.innerHTML = `<div class="col-span-full bg-slate-50 p-4 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-500">Belum ada rekening. Klik <strong>Kelola Rekening</strong> untuk menambahkan rekening pertama Anda.</div>`;
+        return;
       }
 
       const cardAccents = ['border-l-indigo-500', 'border-l-emerald-500', 'border-l-amber-500', 'border-l-sky-500'];
       globalData.rekening.forEach((r, idx) => {
         const accent = cardAccents[idx % cardAccents.length];
         rekContainer.innerHTML += `
-          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 border-l-4 ${accent} shadow-xs hover:shadow-md transition">
+          <div class="bg-slate-50/70 p-3.5 rounded-xl border border-slate-200/80 border-l-4 ${accent}">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-500">${r.Nama_Rekening}</span>
-              <span class="text-[10px] font-mono text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">${r.ID_Rekening}</span>
+              <span class="text-xs font-semibold text-slate-600">${r.Nama_Rekening}</span>
+              <span class="text-[10px] font-mono text-slate-400">${r.ID_Rekening}</span>
             </div>
-            <div class="text-lg font-bold text-slate-900 mt-2">${formatRp(r.Saldo_Akhir)}</div>
+            <div class="text-base font-bold text-slate-900 mt-1.5">${displaySaldo(r.Saldo_Akhir)}</div>
           </div>`;
-        trxRek.innerHTML += `<option value="${r.ID_Rekening}">${r.Nama_Rekening}</option>`;
       });
+    }
 
-      filterKategoriDropdown();
+    function renderUI() {
+      const totalMasuk = globalData.transaksi.filter(t => t.Tipe === 'Pemasukan').reduce((s, t) => s + Number(t.Nominal), 0);
+      const totalKeluar = globalData.transaksi.filter(t => t.Tipe === 'Pengeluaran').reduce((s, t) => s + Number(t.Nominal), 0);
+      const net = totalMasuk - totalKeluar;
+
+      document.getElementById('kpiPemasukan').innerText = formatRp(totalMasuk);
+      document.getElementById('kpiPengeluaran').innerText = formatRp(totalKeluar);
+      document.getElementById('kpiNetCashflow').innerHTML = `Selisih bulan ini: <span class="${net >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-bold">${net >= 0 ? '+' : ''}${formatRp(net)}</span>`;
+
+      renderBalanceSection();
+
+      const trxRek = document.getElementById('trxRekening');
+      const trxRekTujuan = document.getElementById('trxRekeningTujuan');
+      trxRek.innerHTML = '';
+      trxRekTujuan.innerHTML = '';
+
+      globalData.rekening.forEach((r) => {
+        trxRek.innerHTML += `<option value="${r.ID_Rekening}">${r.Nama_Rekening}</option>`;
+        trxRekTujuan.innerHTML += `<option value="${r.ID_Rekening}">${r.Nama_Rekening}</option>`;
+      });
+      if (globalData.rekening.length > 1) {
+        trxRekTujuan.selectedIndex = 1;
+      }
+
+      if (document.getElementById('trxTipe').value !== 'Transfer') {
+        filterKategoriDropdown();
+      }
+
       const angKat = document.getElementById('angKategori');
       angKat.innerHTML = '';
       globalData.kategori.filter(k => k.Tipe === 'Pengeluaran').forEach(k => {
@@ -896,9 +1012,10 @@
 
       const filtered = globalData.transaksi.filter(t => {
         const rekName = (rekMap[t.ID_Rekening] || '').toLowerCase();
-        const katName = (katMap[t.ID_Kategori] || '').toLowerCase();
+        const tujuanName = t.Tipe === 'Transfer' ? (rekMap[t.ID_Kategori] || '').toLowerCase() : '';
+        const katName = t.Tipe !== 'Transfer' ? (katMap[t.ID_Kategori] || '').toLowerCase() : 'transfer';
         const ket = (t.Keterangan || '').toLowerCase();
-        return rekName.includes(query) || katName.includes(query) || ket.includes(query);
+        return rekName.includes(query) || tujuanName.includes(query) || katName.includes(query) || ket.includes(query);
       });
 
       if (!filtered.length) {
@@ -908,20 +1025,32 @@
 
       filtered.forEach(t => {
         const isMasuk = t.Tipe === 'Pemasukan';
+        const isTransfer = t.Tipe === 'Transfer';
+
+        let rekBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">${rekMap[t.ID_Rekening] || t.ID_Rekening}</span>`;
+        let katLabel = katMap[t.ID_Kategori] || t.ID_Kategori;
+        let nomClass = isMasuk ? 'text-emerald-600' : 'text-rose-600';
+        let nomPrefix = isMasuk ? '+' : '-';
+
+        if (isTransfer) {
+          const asal = rekMap[t.ID_Rekening] || t.ID_Rekening;
+          const tujuan = rekMap[t.ID_Kategori] || t.ID_Kategori;
+          rekBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-100">${asal} &rarr; ${tujuan}</span>`;
+          katLabel = 'Transfer Antar-Rekening';
+          nomClass = 'text-sky-600';
+          nomPrefix = '⇄';
+        }
+
         tbody.innerHTML += `
           <tr class="hover:bg-slate-50/80 transition group">
             <td class="py-3 px-5 text-xs text-slate-500 whitespace-nowrap">${t.Tanggal}</td>
+            <td class="py-3 px-4">${rekBadge}</td>
             <td class="py-3 px-4">
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">
-                ${rekMap[t.ID_Rekening] || t.ID_Rekening}
-              </span>
-            </td>
-            <td class="py-3 px-4">
-              <div class="text-xs font-bold text-slate-800">${katMap[t.ID_Kategori] || t.ID_Kategori}</div>
+              <div class="text-xs font-bold text-slate-800">${katLabel}</div>
               <div class="text-xs text-slate-400">${t.Keterangan || '-'}</div>
             </td>
-            <td class="py-3 px-5 text-right text-xs font-bold whitespace-nowrap ${isMasuk ? 'text-emerald-600' : 'text-rose-600'}">
-              ${isMasuk ? '+' : '-'} ${formatRp(t.Nominal)}
+            <td class="py-3 px-5 text-right text-xs font-bold whitespace-nowrap ${nomClass}">
+              ${nomPrefix} ${formatRp(t.Nominal)}
             </td>
             <td class="py-3 px-3 text-center whitespace-nowrap">
               <button onclick="startEditTransaksi('${t.ID_Transaksi}')" title="Edit" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 transition">
@@ -947,6 +1076,15 @@
 
     async function submitTransaksi(e) {
       e.preventDefault();
+      const tipe = document.getElementById('trxTipe').value;
+      const rekAsal = document.getElementById('trxRekening').value;
+      const rekTujuan = document.getElementById('trxRekeningTujuan').value;
+
+      if (tipe === 'Transfer' && rekAsal === rekTujuan) {
+        alert('Rekening asal dan rekening tujuan tidak boleh sama.');
+        return;
+      }
+
       const btn = document.getElementById('btnSimpanTrx');
       const editId = document.getElementById('editTrxId').value;
       btn.disabled = true;
@@ -956,8 +1094,9 @@
         action: editId ? 'updateTransaksi' : 'addTransaksi',
         id_transaksi: editId,
         tanggal: document.getElementById('trxTanggal').value,
-        tipe: document.getElementById('trxTipe').value,
-        id_rekening: document.getElementById('trxRekening').value,
+        tipe: tipe,
+        id_rekening: rekAsal,
+        id_rekening_tujuan: rekTujuan,
         id_kategori: document.getElementById('trxKategori').value,
         nominal: document.getElementById('trxNominal').value,
         keterangan: document.getElementById('trxKeterangan').value
