@@ -32,9 +32,13 @@
 
       <div class="flex items-center gap-2">
         <div class="relative flex items-center bg-slate-100 rounded-xl px-3 py-1.5 border border-slate-200/70">
-          <i data-lucide="calendar" class="w-4 h-4 text-slate-500 mr-2"></i>
-          <input type="month" id="filterPeriode" onchange="loadData()" class="bg-transparent text-sm font-semibold text-slate-700 focus:outline-none cursor-pointer">
+          <i data-lucide="calendar" class="w-4 h-4 text-slate-500 mr-1.5"></i>
+          <input type="month" id="filterPeriode" onchange="loadData()" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none cursor-pointer">
         </div>
+        <button onclick="openMasterModal('rekening')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition border border-indigo-200/60">
+          <i data-lucide="database" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Master Data</span>
+        </button>
         <button onclick="loadData()" title="Refresh Data" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-600 transition">
           <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4"></i>
         </button>
@@ -49,7 +53,6 @@
 
     <!-- KPI Summary Cards -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <!-- Total Kekayaan Bersih -->
       <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 p-5 text-white shadow-lg shadow-slate-200">
         <div class="flex items-center justify-between">
           <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">Total Saldo Semua Rekening</span>
@@ -61,7 +64,6 @@
         </div>
       </div>
 
-      <!-- Pemasukan Bulan Ini -->
       <div class="rounded-2xl bg-white p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pemasukan Periode Ini</span>
@@ -73,7 +75,6 @@
         <div class="mt-2 text-xs text-slate-400">Akumulasi dana masuk periode terpilih</div>
       </div>
 
-      <!-- Pengeluaran Bulan Ini -->
       <div class="rounded-2xl bg-white p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pengeluaran Periode Ini</span>
@@ -86,10 +87,13 @@
       </div>
     </div>
 
-    <!-- Horizontal Scrollable Wallet Cards -->
+    <!-- Daftar Rekening -->
     <div>
       <div class="flex items-center justify-between mb-3">
         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Daftar Rekening & E-Wallet</h2>
+        <button onclick="openMasterModal('rekening')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1">
+          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Kelola Rekening
+        </button>
       </div>
       <div id="rekeningContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
     </div>
@@ -97,7 +101,7 @@
     <!-- Main Content Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- Left Column (4 cols): Form Input dengan Tab -->
+      <!-- Left Column (4 cols): Form Input -->
       <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="grid grid-cols-2 border-b border-slate-100 bg-slate-50/70 p-1.5 gap-1">
           <button type="button" id="tabBtnTrx" onclick="switchTab('trx')" class="py-2 text-xs font-bold rounded-xl bg-white text-indigo-600 shadow-sm transition">
@@ -110,7 +114,6 @@
 
         <!-- Tab 1: Form Transaksi -->
         <form id="formTransaksi" onsubmit="submitTransaksi(event)" class="p-5 space-y-4">
-          <!-- Segmented Control Tipe -->
           <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
             <label class="cursor-pointer">
               <input type="radio" name="tipeRadio" value="Pengeluaran" checked onchange="onTipeChange(this.value)" class="peer sr-only">
@@ -139,7 +142,10 @@
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Kategori</label>
+            <div class="flex justify-between items-center mb-1.5">
+              <label class="text-xs font-semibold text-slate-600">Kategori</label>
+              <button type="button" onclick="openMasterModal('kategori')" class="text-[11px] font-semibold text-indigo-600 hover:underline">+ Kelola Kategori</button>
+            </div>
             <select id="trxKategori" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition"></select>
           </div>
 
@@ -185,8 +191,6 @@
 
       <!-- Right Column (8 cols): Budget Analytics & Transactions -->
       <div class="lg:col-span-8 space-y-6">
-
-        <!-- Anggaran vs Realisasi + Chart -->
         <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
           <div class="flex items-center justify-between mb-5">
             <div>
@@ -206,7 +210,6 @@
           </div>
         </div>
 
-        <!-- Riwayat Transaksi -->
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
           <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -234,10 +237,126 @@
             </table>
           </div>
         </div>
-
       </div>
     </div>
   </main>
+
+  <!-- MODAL CRUD MASTER DATA (REKENING & KATEGORI) -->
+  <div id="masterModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+          </div>
+          <h3 class="font-bold text-slate-900">Kelola Master Data</h3>
+        </div>
+        <button onclick="closeMasterModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Tabs -->
+      <div class="px-6 pt-3 border-b border-slate-100 flex gap-4">
+        <button id="mTabRek" onclick="switchMasterTab('rekening')" class="pb-2.5 text-xs font-bold border-b-2 border-indigo-600 text-indigo-600 transition">
+          Rekening & Dompet
+        </button>
+        <button id="mTabKat" onclick="switchMasterTab('kategori')" class="pb-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition">
+          Kategori Transaksi
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto space-y-6">
+
+        <!-- SECTION 1: CRUD REKENING -->
+        <div id="masterSecRekening" class="space-y-5">
+          <form onsubmit="saveRekening(event)" class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <span id="formRekTitle" class="text-xs font-bold text-slate-700">Tambah Rekening Baru</span>
+              <button type="button" id="btnCancelEditRek" onclick="resetFormRek()" class="hidden text-[11px] font-semibold text-rose-600 hover:underline">Batal Edit</button>
+            </div>
+            <input type="hidden" id="editRekId">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nama Rekening</label>
+                <input type="text" id="inputRekNama" required placeholder="Contoh: BCA, Mandiri, GoPay" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs focus:border-indigo-500 outline-none">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Saldo Awal (Rp)</label>
+                <input type="number" id="inputRekSaldo" required value="0" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs focus:border-indigo-500 outline-none">
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" id="btnSaveRek" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition">
+                Simpan Rekening
+              </button>
+            </div>
+          </form>
+
+          <div class="border border-slate-200/80 rounded-xl overflow-hidden">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200/80 text-slate-500">
+                <tr>
+                  <th class="py-2.5 px-4">ID</th>
+                  <th class="py-2.5 px-4">Nama Rekening</th>
+                  <th class="py-2.5 px-4 text-right">Saldo Awal</th>
+                  <th class="py-2.5 px-4 text-right">Saldo Akhir</th>
+                  <th class="py-2.5 px-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="masterRekTable" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SECTION 2: CRUD KATEGORI -->
+        <div id="masterSecKategori" class="hidden space-y-5">
+          <form onsubmit="saveKategori(event)" class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <span id="formKatTitle" class="text-xs font-bold text-slate-700">Tambah Kategori Baru</span>
+              <button type="button" id="btnCancelEditKat" onclick="resetFormKat()" class="hidden text-[11px] font-semibold text-rose-600 hover:underline">Batal Edit</button>
+            </div>
+            <input type="hidden" id="editKatId">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Tipe</label>
+                <select id="inputKatTipe" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs focus:border-indigo-500 outline-none">
+                  <option value="Pengeluaran">Pengeluaran</option>
+                  <option value="Pemasukan">Pemasukan</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nama Kategori</label>
+                <input type="text" id="inputKatNama" required placeholder="Contoh: Makan & Minum, Transport, Gaji" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs focus:border-indigo-500 outline-none">
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" id="btnSaveKat" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition">
+                Simpan Kategori
+              </button>
+            </div>
+          </form>
+
+          <div class="border border-slate-200/80 rounded-xl overflow-hidden">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200/80 text-slate-500">
+                <tr>
+                  <th class="py-2.5 px-4">ID</th>
+                  <th class="py-2.5 px-4">Tipe</th>
+                  <th class="py-2.5 px-4">Nama Kategori</th>
+                  <th class="py-2.5 px-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="masterKatTable" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Pengaturan URL API -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
@@ -292,6 +411,152 @@
       }
     }
 
+    // --- MASTER MODAL & CRUD CONTROLS ---
+    function openMasterModal(tab = 'rekening') {
+      document.getElementById('masterModal').classList.remove('hidden');
+      switchMasterTab(tab);
+      renderMasterTables();
+    }
+    function closeMasterModal() {
+      document.getElementById('masterModal').classList.add('hidden');
+      resetFormRek();
+      resetFormKat();
+    }
+    function switchMasterTab(tab) {
+      const isRek = tab === 'rekening';
+      document.getElementById('masterSecRekening').classList.toggle('hidden', !isRek);
+      document.getElementById('masterSecKategori').classList.toggle('hidden', isRek);
+      document.getElementById('mTabRek').className = isRek
+        ? 'pb-2.5 text-xs font-bold border-b-2 border-indigo-600 text-indigo-600 transition'
+        : 'pb-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition';
+      document.getElementById('mTabKat').className = !isRek
+        ? 'pb-2.5 text-xs font-bold border-b-2 border-indigo-600 text-indigo-600 transition'
+        : 'pb-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition';
+    }
+
+    function renderMasterTables() {
+      const rekBody = document.getElementById('masterRekTable');
+      rekBody.innerHTML = globalData.rekening.length ? '' : '<tr><td colspan="5" class="py-4 text-center text-slate-400">Belum ada rekening</td></tr>';
+      globalData.rekening.forEach(r => {
+        rekBody.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4 font-mono text-[11px] text-slate-400">${r.ID_Rekening}</td>
+            <td class="py-2.5 px-4 font-semibold text-slate-800">${r.Nama_Rekening}</td>
+            <td class="py-2.5 px-4 text-right text-slate-500">${formatRp(r.Saldo_Awal)}</td>
+            <td class="py-2.5 px-4 text-right font-bold text-slate-800">${formatRp(r.Saldo_Akhir)}</td>
+            <td class="py-2.5 px-4 text-center whitespace-nowrap">
+              <button onclick="editRekening('${r.ID_Rekening}', '${r.Nama_Rekening.replace(/'/g, "\\'")}', ${r.Saldo_Awal})" class="p-1 text-indigo-600 hover:bg-indigo-50 rounded"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+              <button onclick="deleteRekening('${r.ID_Rekening}')" class="p-1 text-rose-600 hover:bg-rose-50 rounded ml-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </td>
+          </tr>`;
+      });
+
+      const katBody = document.getElementById('masterKatTable');
+      katBody.innerHTML = globalData.kategori.length ? '' : '<tr><td colspan="4" class="py-4 text-center text-slate-400">Belum ada kategori</td></tr>';
+      globalData.kategori.forEach(k => {
+        const badge = k.Tipe === 'Pemasukan' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700';
+        katBody.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4 font-mono text-[11px] text-slate-400">${k.ID_Kategori}</td>
+            <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${badge}">${k.Tipe}</span></td>
+            <td class="py-2.5 px-4 font-semibold text-slate-800">${k.Nama_Kategori}</td>
+            <td class="py-2.5 px-4 text-center whitespace-nowrap">
+              <button onclick="editKategori('${k.ID_Kategori}', '${k.Tipe}', '${k.Nama_Kategori.replace(/'/g, "\\'")}')" class="p-1 text-indigo-600 hover:bg-indigo-50 rounded"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+              <button onclick="deleteKategori('${k.ID_Kategori}')" class="p-1 text-rose-600 hover:bg-rose-50 rounded ml-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </td>
+          </tr>`;
+      });
+      lucide.createIcons();
+    }
+
+    function editRekening(id, nama, saldo) {
+      document.getElementById('editRekId').value = id;
+      document.getElementById('inputRekNama').value = nama;
+      document.getElementById('inputRekSaldo').value = saldo;
+      document.getElementById('formRekTitle').innerText = `Edit Rekening (${id})`;
+      document.getElementById('btnCancelEditRek').classList.remove('hidden');
+    }
+    function resetFormRek() {
+      document.getElementById('editRekId').value = '';
+      document.getElementById('inputRekNama').value = '';
+      document.getElementById('inputRekSaldo').value = '0';
+      document.getElementById('formRekTitle').innerText = 'Tambah Rekening Baru';
+      document.getElementById('btnCancelEditRek').classList.add('hidden');
+    }
+    async function saveRekening(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveRek');
+      btn.disabled = true; btn.innerText = 'Menyimpan...';
+      await fetch(localStorage.getItem('gas_finance_url'), {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'saveRekening',
+          id_rekening: document.getElementById('editRekId').value,
+          nama_rekening: document.getElementById('inputRekNama').value,
+          saldo_awal: document.getElementById('inputRekSaldo').value
+        })
+      });
+      resetFormRek();
+      btn.disabled = false; btn.innerText = 'Simpan Rekening';
+      showToast('Data rekening disimpan');
+      await loadData();
+      renderMasterTables();
+    }
+    async function deleteRekening(id) {
+      if (!confirm('Hapus rekening ini? Pastikan tidak ada transaksi penting yang terkait.')) return;
+      await fetch(localStorage.getItem('gas_finance_url'), {
+        method: 'POST',
+        body: JSON.stringify({ action: 'deleteRekening', id_rekening: id })
+      });
+      showToast('Rekening dihapus');
+      await loadData();
+      renderMasterTables();
+    }
+
+    function editKategori(id, tipe, nama) {
+      document.getElementById('editKatId').value = id;
+      document.getElementById('inputKatTipe').value = tipe;
+      document.getElementById('inputKatNama').value = nama;
+      document.getElementById('formKatTitle').innerText = `Edit Kategori (${id})`;
+      document.getElementById('btnCancelEditKat').classList.remove('hidden');
+    }
+    function resetFormKat() {
+      document.getElementById('editKatId').value = '';
+      document.getElementById('inputKatNama').value = '';
+      document.getElementById('formKatTitle').innerText = 'Tambah Kategori Baru';
+      document.getElementById('btnCancelEditKat').classList.add('hidden');
+    }
+    async function saveKategori(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveKat');
+      btn.disabled = true; btn.innerText = 'Menyimpan...';
+      await fetch(localStorage.getItem('gas_finance_url'), {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'saveKategori',
+          id_kategori: document.getElementById('editKatId').value,
+          tipe: document.getElementById('inputKatTipe').value,
+          nama_kategori: document.getElementById('inputKatNama').value
+        })
+      });
+      resetFormKat();
+      btn.disabled = false; btn.innerText = 'Simpan Kategori';
+      showToast('Data kategori disimpan');
+      await loadData();
+      renderMasterTables();
+    }
+    async function deleteKategori(id) {
+      if (!confirm('Hapus kategori ini?')) return;
+      await fetch(localStorage.getItem('gas_finance_url'), {
+        method: 'POST',
+        body: JSON.stringify({ action: 'deleteKategori', id_kategori: id })
+      });
+      showToast('Kategori dihapus');
+      await loadData();
+      renderMasterTables();
+    }
+
+    // --- DASHBOARD & TRANSACTION CONTROLS ---
     function switchTab(tab) {
       const isTrx = tab === 'trx';
       document.getElementById('formTransaksi').classList.toggle('hidden', !isTrx);
@@ -331,7 +596,6 @@
     }
 
     function renderUI() {
-      // 1. Hitung KPI
       const totalSaldo = globalData.rekening.reduce((s, r) => s + Number(r.Saldo_Akhir), 0);
       const totalMasuk = globalData.transaksi.filter(t => t.Tipe === 'Pemasukan').reduce((s, t) => s + Number(t.Nominal), 0);
       const totalKeluar = globalData.transaksi.filter(t => t.Tipe === 'Pengeluaran').reduce((s, t) => s + Number(t.Nominal), 0);
@@ -343,11 +607,14 @@
       document.getElementById('kpiPengeluaran').innerText = formatRp(totalKeluar);
       document.getElementById('kpiNetCashflow').innerHTML = `Selisih bulan ini: <span class="${net >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-bold">${net >= 0 ? '+' : ''}${formatRp(net)}</span>`;
 
-      // 2. Render Kartu Rekening
       const rekContainer = document.getElementById('rekeningContainer');
       const trxRek = document.getElementById('trxRekening');
       rekContainer.innerHTML = '';
       trxRek.innerHTML = '';
+
+      if (!globalData.rekening.length) {
+        rekContainer.innerHTML = `<div class="col-span-full bg-white p-5 rounded-2xl border border-dashed border-slate-300 text-center text-xs text-slate-500">Belum ada rekening. Klik <strong>Kelola Rekening</strong> untuk menambahkan rekening pertama Anda.</div>`;
+      }
 
       const cardAccents = ['border-l-indigo-500', 'border-l-emerald-500', 'border-l-amber-500', 'border-l-sky-500'];
       globalData.rekening.forEach((r, idx) => {
@@ -363,7 +630,6 @@
         trxRek.innerHTML += `<option value="${r.ID_Rekening}">${r.Nama_Rekening}</option>`;
       });
 
-      // 3. Dropdown Kategori
       filterKategoriDropdown();
       const angKat = document.getElementById('angKategori');
       angKat.innerHTML = '';
@@ -371,9 +637,8 @@
         angKat.innerHTML += `<option value="${k.ID_Kategori}">${k.Nama_Kategori}</option>`;
       });
 
-      // 4. Progress Anggaran vs Realisasi + Chart
       const angContainer = document.getElementById('anggaranContainer');
-      angContainer.innerHTML = '';
+      angContainer.innerHTML = globalData.anggaran.length ? '' : '<p class="text-xs text-slate-400">Tambahkan kategori pengeluaran di Master Data terlebih dahulu.</p>';
       globalData.anggaran.forEach(a => {
         const pct = Math.min(a.Persen, 100);
         const barColor = a.Persen > 100 ? 'bg-rose-500' : (a.Persen > 80 ? 'bg-amber-500' : 'bg-indigo-600');
