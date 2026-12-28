@@ -101,8 +101,8 @@
     <!-- Main Content Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- Left Column (4 cols): Form Input + AI Receipt Scanner -->
-      <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <!-- Left Column (4 cols): Form Input + Edit Mode + AI Receipt Scanner -->
+      <div id="formCardContainer" class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden transition-all">
         <div class="grid grid-cols-2 border-b border-slate-100 bg-slate-50/70 p-1.5 gap-1">
           <button type="button" id="tabBtnTrx" onclick="switchTab('trx')" class="py-2 text-xs font-bold rounded-xl bg-white text-indigo-600 shadow-sm transition">
             + Catat Mutasi
@@ -114,6 +114,15 @@
 
         <!-- Tab 1: Form Transaksi -->
         <form id="formTransaksi" onsubmit="submitTransaksi(event)" class="p-5 space-y-4">
+          <input type="hidden" id="editTrxId" value="">
+
+          <!-- Banner Mode Edit -->
+          <div id="editTrxBanner" class="hidden flex items-center justify-between bg-amber-50 border border-amber-200 text-amber-800 px-3 py-2 rounded-xl text-xs">
+            <span class="font-bold flex items-center gap-1.5">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Mode Edit Transaksi
+            </span>
+            <button type="button" onclick="cancelEditTransaksi()" class="text-rose-600 font-bold hover:underline">Batal</button>
+          </div>
 
           <!-- AI Receipt Dropzone -->
           <div id="dropZone" onclick="document.getElementById('receiptInput').click()" class="relative group cursor-pointer rounded-xl border-2 border-dashed border-indigo-200 bg-gradient-to-br from-indigo-50/60 to-violet-50/40 hover:border-indigo-400 hover:bg-indigo-50/80 p-3.5 text-center transition">
@@ -424,7 +433,54 @@
       setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
     }
 
-    // --- AI RECEIPT SCANNER & IMAGE COMPRESSION ---
+    // --- EDIT TRANSAKSI CONTROLS ---
+    function startEditTransaksi(id) {
+      const trx = globalData.transaksi.find(t => t.ID_Transaksi === id);
+      if (!trx) return;
+
+      switchTab('trx');
+      document.getElementById('editTrxId').value = trx.ID_Transaksi;
+      document.getElementById('editTrxBanner').classList.remove('hidden');
+      document.getElementById('formCardContainer').classList.add('ring-2', 'ring-amber-400');
+
+      if (trx.Tipe === 'Pemasukan') {
+        document.getElementById('radioPemasukan').checked = true;
+        onTipeChange('Pemasukan');
+      } else {
+        document.getElementById('radioPengeluaran').checked = true;
+        onTipeChange('Pengeluaran');
+      }
+
+      document.getElementById('trxTanggal').value = trx.Tanggal;
+      document.getElementById('trxRekening').value = trx.ID_Rekening;
+      document.getElementById('trxKategori').value = trx.ID_Kategori;
+      document.getElementById('trxNominal').value = trx.Nominal;
+      document.getElementById('trxKeterangan').value = trx.Keterangan || '';
+
+      const btn = document.getElementById('btnSimpanTrx');
+      btn.className = 'w-full bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white font-semibold py-2.5 rounded-xl text-sm shadow-md shadow-amber-200 transition flex items-center justify-center gap-2';
+      btn.innerHTML = '<i data-lucide="save" class="w-4 h-4"></i> Update Transaksi';
+      lucide.createIcons();
+
+      document.getElementById('formCardContainer').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function cancelEditTransaksi() {
+      document.getElementById('editTrxId').value = '';
+      document.getElementById('editTrxBanner').classList.add('hidden');
+      document.getElementById('formCardContainer').classList.remove('ring-2', 'ring-amber-400');
+      document.getElementById('trxTanggal').value = new Date().toISOString().split('T')[0];
+      document.getElementById('trxNominal').value = '';
+      document.getElementById('trxKeterangan').value = '';
+      resetReceiptScanner();
+
+      const btn = document.getElementById('btnSimpanTrx');
+      btn.className = 'w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold py-2.5 rounded-xl text-sm shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2';
+      btn.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4"></i> Simpan Transaksi';
+      lucide.createIcons();
+    }
+
+    // --- AI RECEIPT SCANNER ---
     window.addEventListener('paste', (e) => {
       const items = e.clipboardData?.items;
       if (!items) return;
@@ -459,11 +515,7 @@
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, width, height);
             const dataUrl = canvas.toDataURL('image/jpeg', quality);
-            resolve({
-              dataUrl: dataUrl,
-              base64: dataUrl.split(',')[1],
-              mimeType: 'image/jpeg'
-            });
+            resolve({ dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
           };
           img.src = event.target.result;
         };
@@ -871,8 +923,11 @@
             <td class="py-3 px-5 text-right text-xs font-bold whitespace-nowrap ${isMasuk ? 'text-emerald-600' : 'text-rose-600'}">
               ${isMasuk ? '+' : '-'} ${formatRp(t.Nominal)}
             </td>
-            <td class="py-3 px-3 text-center">
-              <button onclick="deleteTransaksi('${t.ID_Transaksi}')" title="Hapus" class="p-1.5 text-slate-300 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition">
+            <td class="py-3 px-3 text-center whitespace-nowrap">
+              <button onclick="startEditTransaksi('${t.ID_Transaksi}')" title="Edit" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="deleteTransaksi('${t.ID_Transaksi}')" title="Hapus" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
             </td>
@@ -893,10 +948,13 @@
     async function submitTransaksi(e) {
       e.preventDefault();
       const btn = document.getElementById('btnSimpanTrx');
-      btn.disabled = true; btn.innerText = 'Menyimpan...';
+      const editId = document.getElementById('editTrxId').value;
+      btn.disabled = true;
+      btn.innerText = editId ? 'Memperbarui...' : 'Menyimpan...';
 
       const payload = {
-        action: 'addTransaksi',
+        action: editId ? 'updateTransaksi' : 'addTransaksi',
+        id_transaksi: editId,
         tanggal: document.getElementById('trxTanggal').value,
         tipe: document.getElementById('trxTipe').value,
         id_rekening: document.getElementById('trxRekening').value,
@@ -906,12 +964,9 @@
       };
 
       await fetch(localStorage.getItem('gas_finance_url'), { method: 'POST', body: JSON.stringify(payload) });
-      document.getElementById('trxNominal').value = '';
-      document.getElementById('trxKeterangan').value = '';
-      resetReceiptScanner();
+      cancelEditTransaksi();
       btn.disabled = false;
-      btn.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4"></i> Simpan Transaksi';
-      showToast('Transaksi berhasil dicatat');
+      showToast(editId ? 'Transaksi berhasil diperbarui' : 'Transaksi berhasil dicatat');
       loadData();
     }
 
@@ -941,6 +996,7 @@
         method: 'POST',
         body: JSON.stringify({ action: 'deleteTransaksi', id_transaksi: id })
       });
+      if (document.getElementById('editTrxId').value === id) cancelEditTransaksi();
       showToast('Transaksi dihapus');
       loadData();
     }
